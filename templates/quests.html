@@ -2,6 +2,8 @@
 {% block title %}Quests{% endblock %}
 {% block content %}
     <h1>Your quests</h1>
+    <p>Level {{ stats.level }} · {{ total_xp }} XP total</p>
+    <progress value="{{ stats.progress }}" max="100"></progress>
     <p><a href="{{ url_for('quests.create') }}">Add a quest</a></p>
 
     {% for quest in quests %}
@@ -9,6 +11,20 @@
             <h2>{{ quest.title }}</h2>
             <p>{{ quest.quest_type }} · {{ quest.difficulty }}</p>
             <p>{{ quest.description }}</p>
+            {% if quest.done_today %}
+                <p>✅ Completed today</p>
+                <form action="{{ url_for('quests.undo', quest_id=quest.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Undo</button>
+                </form>
+            {% elif quest.quest_type == "once" and quest.done_ever %}
+                <p>✅ Completed</p>
+            {% else %}
+                <form action="{{ url_for('quests.complete', quest_id=quest.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Complete</button>
+                </form>
+            {% endif %}            
             <a href="{{ url_for('quests.edit', quest_id=quest.id) }}">Edit</a>
             <form action="{{ url_for('quests.archive', quest_id=quest.id) }}" method="post">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

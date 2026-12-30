@@ -1,7 +1,12 @@
+import sqlite3
+
 from flask import (Blueprint, abort, flash, redirect, render_template,
                    request, session, url_for)
 
 from db import get_db
+
+from game import XP_BY_DIFFICULTY, level_info, today
+
 from routes.auth import login_required
 
 bp = Blueprint("quests", __name__, url_prefix="/quests")
@@ -41,12 +46,28 @@ def get_quest(quest_id):
 @bp.route("/")
 @login_required
 def index():
-    """List the user's active quests."""
-    quests = get_db().execute(
-        "SELECT * FROM quests WHERE user_id = ? AND is_active = 1 ORDER BY id DESC",
-        (session["user_id"],),
+    """List active quests with the user's XP and level."""
+    db = get_db()
+    quests = db.execute(
+        """SELECT quests.*,
+               EXISTS (SELECT 1 FROM quest_completions
+                       WHERE quest_id = quests.id AND completed_on = ?) AS done_today,
+               EXISTS (SELECT 1 FROM quest_completions
+                       WHERE quest_id = quests.id) AS done_ever
+           FROM quests
+           WHERE user_id = ? AND is_active = 1
+           ORDER BY id DESC""",
+        (today(), session["user_id"]),
     ).fetchall()
-    return render_template("quests.html", quests=quests)
+    total_xp = db.execute(
+        """SELECT COALESCE(SUM(quest_completions.xp_earned), 0)
+           FROM quest_completions
+           JOIN quests ON quests.id = quest_completions.quest_id
+           WHERE quests.user_id = ?""",
+        (session["user_id"],),
+    ).fetchone()[0]
+    return render_template("quests.html", quests=quests, total_xp=total_xp,
+                           stats=level_info(total_xp))
 
 
 @bp.route("/new", methods=["GET", "POST"])
@@ -109,4 +130,45 @@ def archive(quest_id):
     )
     db.commit()
     flash("Quest archived.")
+    return redirect(url_for("quests.index"))
+
+
+@bp.route("/<int:quest_id>/complete", methods=["POST"])
+@login_required
+def complete(quest_id):
+    """Record a completion and award XP."""
+    quest = get_quest(quest_id)
+    db = get_db()
+    earlier = db.execute(
+        "SELECT 1 FROM quest_completions WHERE quest_id = ?", (quest_id,)
+    ).fetchone()
+
+    if quest["quest_type"] == "once" and earlier:
+        flash("That quest is already completed.")
+    else:
+        xp = XP_BY_DIFFICULTY[quest["difficulty"]]
+        try:
+            db.execute(
+                """INSERT INTO quest_completions
+                   (quest_id, completed_on, xp_earned) VALUES (?, ?, ?)""",
+                (quest_id, today(), xp),
+            )
+            db.commit()
+            flash(f"Quest complete! +{xp} XP")
+        except sqlite3.IntegrityError:
+            flash("You already completed that quest today.")
+    return redirect(url_for("quests.index"))
+
+
+@bp.route("/<int:quest_id>/undo", methods=["POST"])
+@login_required
+def undo(quest_id):
+    """Remove today's completion."""
+    get_quest(quest_id)
+    db = get_db()
+    db.execute(
+        "DELETE FROM quest_completions WHERE quest_id = ? AND completed_on = ?",
+        (quest_id, today()),
+    )
+    db.commit()
     return redirect(url_for("quests.index"))
