@@ -11,10 +11,14 @@ header {
     background: #fff;
     border-bottom: 1px solid #ddd;
     font-weight: bold;
+    display: flex;
+    justify-content: space-between;
 }
 
 main {
     max-width: 40rem;
     margin: 2rem auto;
     padding: 0 1rem;
+    display: block;
+    margin-bottom: 1rem;
 }

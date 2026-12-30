@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+    <h1>Register</h1>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Username <input name="username" required maxlength="20"></label>
+        <label>Password <input type="password" name="password" required minlength="8"></label>
+        <label>Confirm password <input type="password" name="confirmation" required></label>
+        <button type="submit">Register</button>
+    </form>
+{% endblock %}

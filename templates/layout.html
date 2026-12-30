@@ -1,4 +1,3 @@
-<!-- AI assistance: written with help from Claude (Anthropic) -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -8,7 +7,26 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-    <header>Mainichi Quest</header>
-    <main>{% block content %}{% endblock %}</main>
+    <header>
+        <a href="{{ url_for('home') }}">Mainichi Quest</a>
+        {% if session.user_id %}
+            <form action="{{ url_for('auth.logout') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <span>{{ session.username }}</span>
+                <button type="submit">Log out</button>
+            </form>
+        {% else %}
+            <nav>
+                <a href="{{ url_for('auth.login') }}">Log in</a>
+                <a href="{{ url_for('auth.register') }}">Register</a>
+            </nav>
+        {% endif %}
+    </header>
+    <main>
+        {% for message in get_flashed_messages() %}
+            <p role="alert">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
 </body>
 </html>
