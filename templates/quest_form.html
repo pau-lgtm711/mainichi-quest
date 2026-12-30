@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+    <h1>{{ heading }}</h1>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Title
+            <input name="title" value="{{ quest.title }}" required maxlength="100">
+        </label>
+        <label>Description
+            <textarea name="description" maxlength="500">{{ quest.description }}</textarea>
+        </label>
+        <label>Type
+            <select name="quest_type">
+                {% for option in ["once", "daily"] %}
+                    <option value="{{ option }}" {% if quest.quest_type == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Difficulty
+            <select name="difficulty">
+                {% for option in ["easy", "medium", "hard"] %}
+                    <option value="{{ option }}" {% if quest.difficulty == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Save</button>
+    </form>
+{% endblock %}

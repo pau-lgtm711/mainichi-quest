@@ -5,6 +5,7 @@ from flask import Flask, abort, render_template, request, session
 
 import db
 from routes.auth import bp as auth_bp
+from routes.quests import bp as quests_bp
 
 app = Flask(__name__)
 app.config["DATABASE"] = os.path.join(app.instance_path, "mainichi.db")
@@ -25,6 +26,7 @@ def load_secret_key():
 app.config["SECRET_KEY"] = load_secret_key()
 db.init_app(app)
 app.register_blueprint(auth_bp)
+app.register_blueprint(quests_bp)
 
 
 @app.before_request

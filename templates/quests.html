@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}Quests{% endblock %}
+{% block content %}
+    <h1>Your quests</h1>
+    <p><a href="{{ url_for('quests.create') }}">Add a quest</a></p>
+
+    {% for quest in quests %}
+        <section>
+            <h2>{{ quest.title }}</h2>
+            <p>{{ quest.quest_type }} · {{ quest.difficulty }}</p>
+            <p>{{ quest.description }}</p>
+            <a href="{{ url_for('quests.edit', quest_id=quest.id) }}">Edit</a>
+            <form action="{{ url_for('quests.archive', quest_id=quest.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Archive</button>
+            </form>
+        </section>
+    {% else %}
+        <p>No quests yet.</p>
+    {% endfor %}
+{% endblock %}

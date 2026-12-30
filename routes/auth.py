@@ -1,3 +1,5 @@
+from functools import wraps
+
 import sqlite3
 
 from flask import (Blueprint, flash, redirect, render_template, request,
@@ -8,6 +10,14 @@ from db import get_db
 
 bp = Blueprint("auth", __name__)
 
+def login_required(view):
+    """Send visitors who are not logged in to the login page."""
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("auth.login"))
+        return view(*args, **kwargs)
+    return wrapped_view
 
 @bp.route("/register", methods=["GET", "POST"])
 def register():

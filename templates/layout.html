@@ -9,6 +9,7 @@
 <body>
     <header>
         <a href="{{ url_for('home') }}">Mainichi Quest</a>
+        <a href="{{ url_for('quests.index') }}">Quests</a>
         {% if session.user_id %}
             <form action="{{ url_for('auth.logout') }}" method="post">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
