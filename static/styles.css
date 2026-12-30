@@ -1,0 +1,20 @@
+/* AI assistance: written with help from Claude (Anthropic) */
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #f7f7f5;
+    color: #222;
+}
+
+header {
+    padding: 1rem;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    font-weight: bold;
+}
+
+main {
+    max-width: 40rem;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
