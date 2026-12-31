@@ -6,8 +6,8 @@ from flask import Flask, abort, render_template, request, session
 import db
 from routes.auth import bp as auth_bp
 from game import level_info
-from routes.quests import bp as quests_bp, get_today_quests, get_total_xp
-
+from routes.quests import (bp as quests_bp, get_streak, get_today_quests,
+                           get_total_xp)
 app = Flask(__name__)
 app.config["DATABASE"] = os.path.join(app.instance_path, "mainichi.db")
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -60,4 +60,5 @@ def home():
     quests = get_today_quests()
     done = sum(quest["done_today"] for quest in quests)
     return render_template("dashboard.html", quests=quests, done=done,
-                           total_xp=total_xp, stats=level_info(total_xp))
+                           total_xp=total_xp, stats=level_info(total_xp),
+                           streak=get_streak())

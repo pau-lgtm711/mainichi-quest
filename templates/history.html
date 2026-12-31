@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+    <h1>History</h1>
+    <ul>
+        {% for row in rows %}
+            <li>{{ row.completed_on }}: {{ row.title }} (+{{ row.xp_earned }} XP)</li>
+        {% else %}
+            <li>No completed quests yet.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

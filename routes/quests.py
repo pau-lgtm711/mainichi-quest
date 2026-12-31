@@ -5,7 +5,7 @@ from flask import (Blueprint, abort, flash, redirect, render_template,
 
 from db import get_db
 
-from game import XP_BY_DIFFICULTY, level_info, today
+from game import XP_BY_DIFFICULTY, level_info, streak_length, today
 
 from routes.auth import login_required
 
@@ -193,3 +193,29 @@ def undo(quest_id):
     )
     db.commit()
     return redirect(url_for("quests.index"))
+
+def get_streak():
+    """Return the current user's streak."""
+    rows = get_db().execute(
+        """SELECT completed_on FROM quest_completions
+           JOIN quests ON quests.id = quest_completions.quest_id
+           WHERE quests.user_id = ?""",
+        (session["user_id"],),
+    ).fetchall()
+    return streak_length([row["completed_on"] for row in rows], today())
+
+
+@bp.route("/history")
+@login_required
+def history():
+    """List the 50 most recent completions."""
+    rows = get_db().execute(
+        """SELECT quests.title, completed_on, xp_earned
+           FROM quest_completions
+           JOIN quests ON quests.id = quest_completions.quest_id
+           WHERE quests.user_id = ?
+           ORDER BY completed_on DESC, quest_completions.id DESC
+           LIMIT 50""",
+        (session["user_id"],),
+    ).fetchall()
+    return render_template("history.html", rows=rows)

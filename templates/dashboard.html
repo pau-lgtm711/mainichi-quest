@@ -2,6 +2,8 @@
 {% block title %}Dashboard{% endblock %}
 {% block content %}
     <h1>Today</h1>
+    <p>🔥 Streak: {{ streak }}</p>
+    <p><a href="{{ url_for('quests.history') }}">View history</a></p>
     <section>
         <h2>Level {{ stats.level }}</h2>
         <p>{{ total_xp }} XP total · {{ stats.progress }}/100 to next level</p>
