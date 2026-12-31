@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+    <h1>Today</h1>
+    <section>
+        <h2>Level {{ stats.level }}</h2>
+        <p>{{ total_xp }} XP total · {{ stats.progress }}/100 to next level</p>
+        <progress value="{{ stats.progress }}" max="100"></progress>
+    </section>
+    <section>
+        <h2>{{ done }} of {{ quests|length }} quests done</h2>
+        <ul>
+            {% for quest in quests %}
+                <li>{{ "✅" if quest.done_today else "⬜" }} {{ quest.title }}</li>
+            {% else %}
+                <li>Nothing to do yet.</li>
+            {% endfor %}
+        </ul>
+        <a href="{{ url_for('quests.index') }}">Manage quests</a>
+    </section>
+{% endblock %}

@@ -5,7 +5,8 @@ from flask import Flask, abort, render_template, request, session
 
 import db
 from routes.auth import bp as auth_bp
-from routes.quests import bp as quests_bp
+from game import level_info
+from routes.quests import bp as quests_bp, get_today_quests, get_total_xp
 
 app = Flask(__name__)
 app.config["DATABASE"] = os.path.join(app.instance_path, "mainichi.db")
@@ -51,5 +52,12 @@ def add_csrf_token():
 
 @app.route("/")
 def home():
-    """Show the home page."""
-    return render_template("index.html")
+    """Show the dashboard, or the welcome page to visitors."""
+    if "user_id" not in session:
+        return render_template("index.html")
+
+    total_xp = get_total_xp()
+    quests = get_today_quests()
+    done = sum(quest["done_today"] for quest in quests)
+    return render_template("dashboard.html", quests=quests, done=done,
+                           total_xp=total_xp, stats=level_info(total_xp))

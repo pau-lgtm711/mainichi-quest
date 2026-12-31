@@ -43,6 +43,33 @@ def get_quest(quest_id):
     return quest
 
 
+def get_total_xp():
+    """Return the current user's total XP."""
+    return get_db().execute(
+        """SELECT COALESCE(SUM(quest_completions.xp_earned), 0)
+           FROM quest_completions
+           JOIN quests ON quests.id = quest_completions.quest_id
+           WHERE quests.user_id = ?""",
+        (session["user_id"],),
+    ).fetchone()[0]
+
+
+def get_today_quests():
+    """Return daily quests, unfinished ones and today's completions."""
+    return get_db().execute(
+        """SELECT title,
+               EXISTS (SELECT 1 FROM quest_completions
+                       WHERE quest_id = quests.id AND completed_on = ?) AS done_today
+           FROM quests
+           WHERE user_id = ? AND is_active = 1
+             AND (quest_type = 'daily'
+                  OR done_today
+                  OR NOT EXISTS (SELECT 1 FROM quest_completions
+                                 WHERE quest_id = quests.id))
+           ORDER BY done_today, id DESC""",
+        (today(), session["user_id"]),
+    ).fetchall()
+
 @bp.route("/")
 @login_required
 def index():
@@ -59,13 +86,7 @@ def index():
            ORDER BY id DESC""",
         (today(), session["user_id"]),
     ).fetchall()
-    total_xp = db.execute(
-        """SELECT COALESCE(SUM(quest_completions.xp_earned), 0)
-           FROM quest_completions
-           JOIN quests ON quests.id = quest_completions.quest_id
-           WHERE quests.user_id = ?""",
-        (session["user_id"],),
-    ).fetchone()[0]
+    total_xp = get_total_xp()
     return render_template("quests.html", quests=quests, total_xp=total_xp,
                            stats=level_info(total_xp))
 
